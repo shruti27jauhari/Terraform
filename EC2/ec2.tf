@@ -47,10 +47,16 @@ resource "aws_security_group" "my_security_group" {
 
 #ec2 instance
 resource "aws_instance" "my_instance" {
+    for_each = tomap({
+        shruti = "t2.micro"
+        loukik = "t2.medium"
+        ankit = "t2.micro"
+    })
     key_name = aws_key_pair.my_key.key_name
     vpc_security_group_ids = [aws_security_group.my_security_group.id]
     ami = var.instance_ami
-    instance_type = var.instance_type
+    user_data = file("nginxinstallation.sh")
+    instance_type = each.value
     root_block_device {
         volume_size = var.volume_size
         volume_type = var.volume_type
@@ -59,7 +65,6 @@ resource "aws_instance" "my_instance" {
         }
     }
     tags = {
-        Name = "my-instance"
-    }
+        Name = each.key    }
 }
 
